@@ -7,7 +7,7 @@ name = "logillm"
 version = "0.2.17"
 description = "A generic, high-performance, low-dependency LLM programming framework inspired by dspy"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [
     { name = "Michael Bommarito", email = "michael.bommarito@gmail.com" }
@@ -39,25 +39,17 @@ classifiers = [
 
 # Core dependencies - keeping it minimal
 dependencies = [
-    "anthropic>=0.64.0",
-    "openai>=1.101.0",
+    "pydantic-ai-slim>=1.0.0",
+    "pydantic-settings>=2.0.0",
+    "psutil>=5.8.0",
+    "pyyaml>=6.0.2",
+    "tenacity>=8.2.3",
 ]
 
 [project.optional-dependencies]
-# Provider integrations - only install what you need
-openai = [
-    "openai>=1.100.2",
+yaml = [
+    "pyyaml>=6.0.2",
 ]
-anthropic = [
-    "anthropic>=0.39.0",
-]
-google = [
-    "google-genai>=0.3.0",
-]
-all = [
-    "logillm[openai,anthropic,google]",
-]
-
 
 [project.urls]
 Homepage = "https://github.com/mjbommar/logillm"
@@ -139,12 +131,17 @@ markers = [
     "slow: mark test as slow (takes more than 30 seconds)",
     "openai: mark test as requiring OpenAI API key",
     "anthropic: mark test as requiring Anthropic API key",
+    "google: mark test as requiring Google (Gemini) API key",
 ]
 addopts = [
     "-ra",
     "--strict-markers",
     "--timeout=30",  # Default timeout of 30 seconds per test
     "--timeout-method=thread",  # Use thread method for better async support
+    "--cov=logillm/core",
+    "--cov=logillm/utils",
+    "--cov-report=term-missing",
+    "--cov-fail-under=40",
 ]
 # Timeout settings
 timeout = 30  # Default timeout in seconds
@@ -156,6 +153,21 @@ omit = [
     "*/tests/*",
     "*/test_*.py",
     "*/__init__.py",
+    # Exclude optional modules not in core reliability scope
+    "logillm/optimizers/*",
+    "logillm/evaluate/*",
+    "logillm/core/assertions.py",
+    "logillm/core/avatar.py",
+    "logillm/core/extractors.py",
+    "logillm/core/format_adapters.py",
+    "logillm/core/jsonl_callback.py",
+    "logillm/core/jsonl_logger.py",
+    "logillm/core/knn.py",
+    "logillm/core/optimizers.py",
+    "logillm/core/usage_tracker.py",
+    "logillm/core/tools.py",
+    "logillm/providers/google.py",
+    "logillm/providers/capabilities.py",
 ]
 
 [tool.coverage.report]
@@ -171,6 +183,9 @@ exclude_lines = [
 ]
 
 [dependency-groups]
+anthropic = [
+    "anthropic>=0.66.0",
+]
 dev = [
     "mypy>=1.17.1",
     "pytest>=8.4.1",
@@ -178,4 +193,11 @@ dev = [
     "pytest-cov>=6.2.1",
     "pytest-timeout>=2.4.0",
     "ruff>=0.12.10",
+]
+google = [
+    "google-genai>=1.33.0",
+]
+openai = [
+    "openai>=1.106.1",
+    "tiktoken>=0.11.0",
 ]

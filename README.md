@@ -1,334 +1,223 @@
-# LogiLLM
+# LogiLLM v5 - Redesign Based on Pydantic AI
 
-**Program language models with structured inputs and outputs, built for production.**
+> **🚧 Active Redesign in Progress** - This is a complete rewrite of LogiLLM based on the latest Pydantic AI architecture
 
-LogiLLM lets you define what you want from an LLM using Python signatures, then handles prompt engineering, output parsing, and optimization automatically.
+## Project Overview
 
-## Quick Example
+LogiLLM is a Python framework for programming language models with structured inputs and outputs, built for production use. This v5 redesign combines:
+
+- **LogiLLM's Philosophy**: Structured I/O, hybrid optimization, production-first design
+- **Pydantic AI's Architecture**: Modern agent framework, graph-based execution, type safety
+
+## Why This Redesign?
+
+### What LogiLLM Did Well (v1-v4)
+
+1. **Hybrid Optimization** - Unique capability to optimize both prompts AND hyperparameters simultaneously
+2. **Signature Syntax** - Intuitive "input -> output" specifications
+3. **Comprehensive Optimizers** - 15+ optimization strategies including SIMBA, MIPROv2, COPRO
+4. **Production Features** - JSONL logging, persistence, zero-dependency core
+
+### What Pydantic AI Brings
+
+1. **Modern Agent Architecture** - Generic agents with dependency injection `Agent[DepsT, OutputT]`
+2. **Graph-Based Execution** - State machine approach for complex workflows
+3. **Industry Standards** - MCP (Model Context Protocol), A2A (Agent-to-Agent), AG-UI
+4. **Durable Execution** - Handle long-running workflows with reliability
+5. **Native Observability** - OpenTelemetry integration, Pydantic Logfire support
+
+## Architecture Vision
+
+```
+┌─────────────────────────────────────────────────┐
+│           User Application Layer                 │
+│  (Type-safe agents with structured I/O)         │
+└─────────────────────┬───────────────────────────┘
+                      │
+┌─────────────────────▼───────────────────────────┐
+│              Agent System                        │
+│  (Pydantic AI's Agent[DepsT, OutputT])          │
+│  - Dependency injection via RunContext           │
+│  - Tool registration and management              │
+└─────────────────────┬───────────────────────────┘
+                      │
+┌─────────────────────▼───────────────────────────┐
+│           Signature & Schema Layer               │
+│  (LogiLLM's intuitive syntax + Pydantic v2)     │
+│  - "input -> output" parsing                     │
+│  - Field validation and types                    │
+└─────────────────────┬───────────────────────────┘
+                      │
+┌─────────────────────▼───────────────────────────┐
+│           Optimization Framework                 │
+│  (LogiLLM's hybrid optimization suite)           │
+│  - Prompt + hyperparameter optimization          │
+│  - Bootstrap, SIMBA, MIPROv2, etc.               │
+└─────────────────────┬───────────────────────────┘
+                      │
+┌─────────────────────▼───────────────────────────┐
+│            Provider Layer                        │
+│  (Unified model interface)                       │
+│  - OpenAI, Anthropic, Google, etc.               │
+│  - Streaming, retries, error handling            │
+└──────────────────────────────────────────────────┘
+```
+
+## Project Structure
+
+```
+.
+├── reference/                  # Reference implementations
+│   ├── pydantic-ai/           # Latest Pydantic AI source
+│   └── dspy/                  # DSPy for comparison
+│
+├── old/                       # Previous LogiLLM versions
+│   ├── v1/                    # Early prototypes
+│   ├── v2/                    # Core architecture
+│   ├── v3/                    # Optimizer refinement
+│   └── v4/                    # Most complete version
+│
+├── logillm/                   # New v5 implementation (to be created)
+│   ├── agent/                 # Agent system (based on Pydantic AI)
+│   ├── signatures/            # Signature parsing and validation
+│   ├── optimizers/            # Hybrid optimization framework
+│   ├── providers/             # LLM provider integrations
+│   └── tools/                 # Tool system and MCP support
+│
+├── tests/                     # Comprehensive test suite
+├── examples/                  # Working examples
+└── docs/                      # Documentation
+```
+
+## Key Features (Planned)
+
+### From LogiLLM Heritage
+
+- ✅ Intuitive signature syntax: `"text -> sentiment: str"`
+- ✅ Hybrid optimization (prompts + hyperparameters)
+- ✅ Comprehensive optimizer suite (15+ strategies)
+- ✅ JSONL logging for reproducibility
+- ✅ Built-in persistence
+
+### From Pydantic AI
+
+- ✅ Type-safe agents with dependency injection
+- ✅ Graph-based execution for complex workflows
+- ✅ MCP (Model Context Protocol) support
+- ✅ Durable execution for reliability
+- ✅ Native streaming with validation
+- ✅ OpenTelemetry observability
+
+### New in v5
+
+- 🎯 Unified agent + optimization framework
+- 🎯 Seamless provider switching
+- 🎯 Production-grade error handling
+- 🎯 Comprehensive type safety
+- 🎯 Modern Python (3.10+) throughout
+
+## Quick Example (Target API)
 
 ```python
-from logillm.core.predict import Predict
-from logillm.providers import create_provider, register_provider
+from logillm import Agent, Signature, optimize
 
-# Setup (one time)
-provider = create_provider("openai")
-register_provider(provider, set_default=True)
+# Define what you want with LogiLLM's signature syntax
+class SentimentAnalysis(Signature):
+    """Analyze sentiment of customer feedback"""
+    text: str -> sentiment: str, confidence: float, issues: list[str]
 
-# Define what you want
-analyzer = Predict("text -> sentiment: str")
+# Create a type-safe agent (Pydantic AI style)
+agent = Agent(
+    signature=SentimentAnalysis,
+    model="openai:gpt-4",
+    instructions="Be precise and identify specific issues"
+)
 
 # Use it
-result = await analyzer(text="I love this new feature!")
-print(result.sentiment)  # "positive"
+result = await agent.run(text="The product broke after one day of use")
+print(result.sentiment)    # "negative"
+print(result.confidence)   # 0.95
+print(result.issues)       # ["product durability", "quality control"]
+
+# Optimize with training data (LogiLLM's strength)
+from logillm.optimizers import HybridOptimizer
+
+training_data = [...]  # Your labeled examples
+optimized_agent = await optimize(
+    agent=agent,
+    data=training_data,
+    strategy="hybrid"  # Optimizes prompts + hyperparameters
+)
+
+# Save for production
+optimized_agent.save("sentiment_model.json")
 ```
 
-Instead of crafting prompts and parsing responses, you specify the input/output structure. LogiLLM handles the rest.
+## Development Status
 
-## What You Can Build
+### ✅ Completed
+- Project structure analysis
+- Reference implementation review
+- Architecture planning
+- Context module for CLAUDE.md
 
-**📧 Smart Email Processing** - Classify, extract entities, determine urgency  
-**📝 Document Generation** - Create structured reports from data  
-**🤖 Reasoning Agents** - Multi-step analysis with external tool integration  
-**🎮 Interactive Systems** - Games, chatbots, personalized experiences  
-**💾 Persistent AI** - Systems that remember and learn from interactions
+### 🔄 In Progress
+- Core agent system design
+- Signature parser implementation
+- Provider integration planning
 
-## Key Features
+### 📋 TODO
+- [ ] Implement core agent system
+- [ ] Port signature parsing from v4
+- [ ] Integrate provider layer
+- [ ] Port optimization framework
+- [ ] Add MCP support
+- [ ] Implement durable execution
+- [ ] Create comprehensive tests
+- [ ] Write documentation
 
-- **🎯 Structured I/O** - Type-safe inputs and outputs with automatic validation
-- **⚡ Zero Dependencies** - Core library uses only Python standard library
-- **🚀 Production Ready** - Full async support, comprehensive error handling, observability
-- **🔧 Auto-Optimization** - Improve performance by optimizing prompts AND hyperparameters
-- **💾 Built-in Persistence** - Save and load optimized models instantly
-- **📊 JSONL Logging** - Track optimization runs with complete reproducibility
-- **🔍 Complete Debug Logging** - Capture full request/response data from LLM APIs
-
-## Installation
+## Getting Started (Development)
 
 ```bash
-# Core library 
-pip install logillm
+# Clone the repository
+git clone <repository>
+cd logillm
 
-# With LLM providers
-pip install logillm[openai]     # For GPT models
-pip install logillm[anthropic]  # For Claude models
+# Set up Python environment (3.10+)
+uv python pin 3.10
+uv venv
+uv sync
+
+# Run tests (when available)
+uvx pytest tests/
+
+# Check types
+uvx ty check
+
+# Format code
+uvx ruff format .
 ```
 
-## Learning Path
+## Contributing
 
-### 📚 Complete Documentation
-- **[Getting Started Guide](docs/tutorials/getting-started.md)** - Personalized tutorial recommendations
-- **[Tutorial Matrix](docs/tutorials/tutorial-matrix.md)** - Difficulty levels and time estimates  
-- **[Tutorial Examples](examples/tutorials/)** - Complete working code for all tutorials
+This is an active redesign project. Key areas for contribution:
 
-**→ [Full Tutorial Index](docs/tutorials/README.md)** - 6 complete tutorials from beginner to advanced
+1. **Architecture Review** - Feedback on design decisions
+2. **Optimizer Porting** - Help port optimizers from v4
+3. **Provider Integration** - Add new LLM providers
+4. **Testing** - Comprehensive test coverage
+5. **Documentation** - Examples and tutorials
 
-## Working Examples
+## References
 
-### Basic Classification
-```python
-# Classify text into categories
-classifier = Predict("text -> category: str")
-result = await classifier(text="I need help with my billing account")
-print(result.category)  # "Billing"
-```
+- [Pydantic AI](https://github.com/pydantic/pydantic-ai) - Modern agent framework
+- [LogiLLM v4](old/v4/) - Previous version with optimization suite
+- [DSPy](reference/dspy/) - Original inspiration
 
-### Multi-Output Prediction
-```python
-# Get multiple outputs in one call
-analyzer = Predict("text -> sentiment: str, confidence: float")
-result = await analyzer(text="This product is amazing!")
-print(result.sentiment)   # "positive"  
-print(result.confidence)  # 0.97
-```
+## License
 
-### Complex Type Support (New!)
-```python
-# Work with lists, dictionaries, and optional types
-extractor = Predict("document: str -> entities: dict[str, list[str]], summary: Optional[str]")
-result = await extractor(document="Apple Inc. announced iPhone 15 in Cupertino.")
-print(result.entities)  # {"companies": ["Apple Inc."], "products": ["iPhone 15"], "locations": ["Cupertino"]}
-
-# Use Union types with pipe syntax
-processor = Predict("data: str | bytes -> processed: bool, format: str")
-```
-
-### Multimodal Capabilities (New!)
-```python
-from logillm.core.signatures.types import Image, Audio, Tool
-
-# Vision analysis
-vision = Predict("image: Image -> description: str, objects: list[str], confidence: float")
-result = await vision(image=Image.from_path("photo.jpg"))
-print(result.objects)  # ["person", "laptop", "coffee"]
-
-# Audio processing
-transcriber = Predict("audio: Audio -> transcript: str, language: str")
-result = await transcriber(audio=Audio.from_url("https://example.com/speech.mp3"))
-
-# Tool/Function calling
-tool_agent = Predict("query: str -> tool_calls: list[Tool], explanation: str")
-```
-
-### Structured Signatures with Field Validation (Enhanced!)
-```python
-from logillm.core.signatures import Signature, InputField, OutputField
-
-class TextAnalysis(Signature):
-    # Required and optional fields with defaults
-    text: str = InputField(description="Text to analyze")
-    max_length: int = InputField(default=100, description="Maximum response length")
-    
-    # Output fields with type hints
-    category: str = OutputField(description="Category like support, sales, billing")
-    priority: int = OutputField(description="Priority 1-5 where 5 is most urgent")
-    entities: list[str] = OutputField(description="Named entities found")
-
-analyzer = Predict(signature=TextAnalysis)
-result = await analyzer(text="My account is locked and I cannot access my files")
-# Automatically validates inputs and outputs against field specifications
-print(result.category)  # "Account Access"
-print(result.priority)  # 1
-```
-
-## Production Features
-
-### Multiple Providers
-```python
-# Set up multiple LLM providers  
-openai_provider = create_provider("openai", model="gpt-4.1")
-register_provider(openai_provider, "fast")
-
-# Use the registered provider (becomes default)
-result = await Predict("text -> summary: str")(text="Long document to summarize...")
-print(result.summary)  # "This document discusses..."
-```
-
-### Optimization (requires training data)
-```python
-# Optimize performance on your data
-from logillm.optimizers import HybridOptimizer
-from logillm.core.optimizers import AccuracyMetric
-
-# Your labeled training examples
-training_data = [
-    {"inputs": {"text": "Great service!"}, "outputs": {"sentiment": "positive"}},
-    {"inputs": {"text": "Poor quality"}, "outputs": {"sentiment": "negative"}},
-    # ... more examples
-]
-
-# Optimize both prompts and hyperparameters  
-classifier = Predict("text -> sentiment: str")
-optimizer = HybridOptimizer(metric=AccuracyMetric(key="sentiment"))
-result = await optimizer.optimize(module=classifier, dataset=training_data)
-
-# Save optimized model
-result.optimized_module.save("sentiment_model.json")
-
-# Load in production
-classifier = Predict.load("sentiment_model.json")
-```
-
-### Optimizer Comparison
-
-LogiLLM provides a comprehensive suite of optimizers, each designed for different optimization scenarios:
-
-| Optimizer | Type | What it Optimizes | Best For | Key Features |
-|-----------|------|-------------------|----------|--------------|
-| **HybridOptimizer** ⭐ | Hybrid | Prompts + Hyperparameters | Production systems | LogiLLM's killer feature - simultaneous optimization |
-| **SIMBA** | Hybrid | Hyperparameters + Demos | Complex tasks | Introspective rule generation with mini-batches |
-| **MIPROv2** | Prompt | Instructions + Demos | Multi-stage optimization | Bayesian optimization with multi-objective support |
-| **COPRO** | Prompt | Instructions | Instruction refinement | Breadth-first search with temperature control |
-| **BootstrapFewShot** | Prompt | Few-shot examples | Learning from data | Teacher-student demonstration generation |
-| **KNNFewShot** | Prompt | Example selection | Dynamic examples | Semantic similarity-based selection |
-| **FormatOptimizer** | Prompt | Output format | Format discovery | Tests JSON vs XML vs Markdown |
-| **InstructionOptimizer** | Prompt | Task instructions | Instruction clarity | LLM-based instruction generation |
-| **LabeledFewShot** | Prompt | Hand-crafted examples | Baseline comparison | Traditional few-shot approach |
-| **HyperparameterOptimizer** | Hyperparameter | Temperature, top_p, etc. | Parameter tuning | Bayesian, Grid, Random search |
-| **AvatarOptimizer** | Ensemble | Multiple personas | Complex reasoning | Multi-perspective ensemble |
-| **ReflectiveEvolution** | Prompt | Execution traces | Self-improvement | LLM reflection on past runs |
-| **MultiObjective** | Hybrid | Multiple metrics | Trade-off optimization | Balance accuracy, cost, latency |
-
-### Optimizer Taxonomy
-
-```mermaid
-graph LR
-    subgraph "Prompt Optimizers"
-        direction TB
-        P1[BootstrapFewShot<br/>📚 Teacher-Student Learning]
-        P2[COPRO<br/>🔄 Instruction Refinement]
-        P3[KNNFewShot<br/>🎯 Semantic Selection]
-        P4[FormatOptimizer<br/>📝 JSON/XML/Markdown]
-        P5[InstructionOptimizer<br/>💡 LLM Generation]
-        P6[LabeledFewShot<br/>✋ Manual Examples]
-    end
-    
-    subgraph "Hyperparameter Optimizers"
-        direction TB
-        H1[HyperparameterOptimizer<br/>🎛️ Bayesian Search]
-        H2[GridSearch<br/>📊 Systematic]
-        H3[RandomSearch<br/>🎲 Stochastic]
-    end
-    
-    subgraph "Hybrid Optimizers"
-        direction TB
-        Y1[HybridOptimizer ⭐<br/>🚀 Prompts + Params]
-        Y2[SIMBA<br/>🧠 Rules + Params]
-        Y3[MIPROv2<br/>🔀 Multi-stage Pipeline]
-        Y4[MultiObjective<br/>⚖️ Balance Metrics]
-    end
-    
-    subgraph "Specialized"
-        direction TB
-        S1[AvatarOptimizer<br/>👥 Multi-persona]
-        S2[ReflectiveEvolution<br/>🔍 Self-improvement]
-    end
-    
-    style Y1 fill:#f96,stroke:#333,stroke-width:3px
-    style Y2 fill:#fcc,stroke:#333,stroke-width:2px
-    style Y3 fill:#fcc,stroke:#333,stroke-width:2px
-```
-
-### Optimization Workflow
-
-```mermaid
-graph LR
-    A[📊 Training Data] --> B{Choose Optimizer}
-    B -->|Simple Task| C[Prompt Only]
-    B -->|Parameter Tuning| D[Hyperparameter Only]
-    B -->|Best Results| E[Hybrid Strategy ⭐]
-    
-    E --> F{Select Strategy}
-    F -->|Alternating| G[Prompts → Params → Repeat]
-    F -->|Joint| H[Simultaneous Optimization]
-    F -->|Sequential| I[Params → Then Prompts]
-    
-    C --> J[Evaluate Performance]
-    D --> J
-    G --> J
-    H --> J
-    I --> J
-    
-    J --> K{Good Enough?}
-    K -->|No| L[Adjust & Retry]
-    K -->|Yes| M[💾 Save Model]
-    
-    L --> B
-    M --> N[🚀 Deploy to Production]
-    
-    N --> O[Load & Use]
-    O --> P[Monitor Performance]
-    
-    style E fill:#f96,stroke:#333,stroke-width:3px
-    style M fill:#9f9,stroke:#333,stroke-width:2px
-    style N fill:#9f9,stroke:#333,stroke-width:2px
-```
-
-### Choosing the Right Optimizer
-
-**For most use cases:** Start with `HybridOptimizer` - it optimizes both prompts and hyperparameters:
-```python
-optimizer = HybridOptimizer(
-    metric=your_metric,
-    strategy="alternating"  # or "joint", "sequential"
-)
-```
-
-**For specific scenarios:**
-- **Limited training data?** → Use `LabeledFewShot` with hand-crafted examples
-- **Need dynamic examples?** → Use `KNNFewShot` for semantic similarity selection
-- **Complex multi-step tasks?** → Use `MIPROv2` for sophisticated pipeline optimization
-- **Want to understand why it works?** → Use `SIMBA` for introspective rule generation
-- **Multiple competing objectives?** → Use `MultiObjective` to balance trade-offs
-
-### JSONL Logging for Optimization Tracking
-```python
-# Track and analyze optimization runs
-from logillm.core.jsonl_logger import OptimizationLogger
-
-logger = OptimizationLogger(filepath="optimization.jsonl")
-result = await logger.log_optimization(
-    optimizer=optimizer,
-    module=classifier,
-    dataset=training_data,
-    validation_set=validation_data
-)
-
-# Analyze the log
-import json
-with open("optimization.jsonl") as f:
-    events = [json.loads(line) for line in f]
-    
-# See score progression, hyperparameters, prompts, and more
-for event in events:
-    if event['event_type'] == 'evaluation_end':
-        print(f"Score: {event['score']:.2%}")
-```
-
-**[→ Full JSONL Logging Documentation](docs/features/jsonl-logging.md)**
-
-## Why LogiLLM?
-
-**Coming from prompt engineering?** Stop writing brittle string templates. Define structured inputs/outputs and let LogiLLM handle prompt construction.
-
-**Coming from dspy?** Get better performance through hybrid optimization (prompts + hyperparameters), zero-dependency deployment, and more modern Python standards.
-
-**Building production systems?** Native async support, comprehensive error handling, automatic retries, and observability built-in.
-
-## What's Different from DSPy?
-
-- **Hybrid Optimization** - Optimize both prompts AND hyperparameters simultaneously  
-- **Zero Dependencies** - Core framework uses only Python standard library
-- **Production First** - Built for scaling, monitoring, and maintenance from day one
-- **Type Safety** - Full Pydantic integration with IDE support
-- **Modern Python** - Async/await throughout, Python 3.9+ features
-
-## Getting Help
-
-- **📚 [Start with Tutorials](docs/tutorials/README.md)** - 6 hands-on tutorials, 15-40 minutes each
-- **🤔 [Getting Started Guide](docs/tutorials/getting-started.md)** - Personalized recommendations  
-- **⚡ [Quick Examples](examples/tutorials/)** - Working code for common patterns
-- **🐛 Issues** - Report bugs or request features on GitHub
+[To be determined based on project requirements]
 
 ---
 
-**Ready to build?** Start with the **[LLM Text Generation tutorial](docs/tutorials/llms-txt-generation.md)** (15 minutes) or browse **[all tutorials](docs/tutorials/README.md)** to find your perfect starting point.
+**Note**: This is an active redesign. The API and structure are subject to change as we combine the best of LogiLLM and Pydantic AI.

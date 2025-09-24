@@ -1,0 +1,11 @@
+---
+id: python-modern-concise
+name: Python Modern Concise
+category: tech
+priority: 5
+active: true
+---
+
+# Python Modern Concise
+
+Module content here.
