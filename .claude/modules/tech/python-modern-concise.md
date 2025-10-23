@@ -3,7 +3,7 @@ id: python-modern-concise
 name: Python Modern Concise
 category: tech
 priority: 5
-active: true
+active: false
 ---
 
 # Python Modern Concise

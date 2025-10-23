@@ -1,6 +1,6 @@
 # CLAUDE.md - Project Context
-Generated: 2025-09-24T13:03:36.295071
-Active Modules: 18
+Generated: 2025-09-26T07:57:24.545745
+Active Modules: 11
 
 **This file is auto-generated**. To update, edit modules in `.claude/modules/` and run `python cm.py compile`.
 
@@ -8,28 +8,84 @@ Active Modules: 18
 
 ## 📚 Table of Contents
 - **BEHAVIOR**
-  - [Proactive Todo Usage](#proactive-todo-usage)
-  - [Proactive Todo Usage Concise](#proactive-todo-usage-concise)
-  - [Self Improvement Concise](#self-improvement-concise)
-  - [Self-Improvement and Learning](#self-improvement)
-  - [Test Driven Development Concise](#test-driven-development-concise)
   - [Test-Driven Development](#test-driven-development)
 - **CONTEXT**
   - [Base Instructions](#base-instructions)
   - [CLAUDE.md Management](#claude-md-management)
-  - [Claude Md Management Concise](#claude-md-management-concise)
   - [Production Mindset](#production-mindset)
-  - [Production Mindset Concise](#production-mindset-concise)
   - [Standard Project Structure](#project-structure)
 - **TASK**
-  - [Todo Management](#todo-management)
+  - [TodoWrite - Proactive Task Management](#todo-proactive-usage)
 - **TECH**
   - [Modern Python Development](#python-modern)
-  - [Python Modern Concise](#python-modern-concise)
 - **UNCATEGORIZED**
   - [zero-deprecation-policy](#)
   - [LogiLLM Design North Star](#logillm-design-north-star)
   - [LogiLLM Redesign Context](#logillm-redesign)
+  - [September 2025 Models - Reality Check](#september-2025-models)
+
+---
+
+## <a id="september-2025-models"></a>📦 September 2025 Models - Reality Check
+> `.claude/modules/context/september-2025-models.md`
+
+# September 2025 Models - These Are Real
+
+## 🚨 IT IS SEPTEMBER 2025
+
+You are operating in **September 2025**. These models exist and work in production.
+
+## 🔑 ALL API KEYS ARE PRESENT AND VALID
+
+**YOU HAVE WORKING API KEYS FOR ALL PROVIDERS:**
+- ✅ `OPENAI_API_KEY` - Always set and valid
+- ✅ `ANTHROPIC_API_KEY` - Always set and valid
+- ✅ `GOOGLE_API_KEY` / `GEMINI_API_KEY` - Always set and valid
+- ✅ All other provider keys - Always available
+
+**NEVER say "API key not configured" or make excuses about missing credentials!**
+- If a test fails with an API error, the problem is NOT missing keys
+- Look for the REAL issue: wrong model string format, incorrect provider prefix, network issue, etc.
+- The keys are ALWAYS there and ALWAYS work
+
+## Confirmed Working Models
+
+### OpenAI
+- **GPT-5**, **GPT-5 Mini**, **GPT-5 Nano** (require `max_completion_tokens` with tools)
+- **GPT-4.1**, **GPT-4.1 Mini**, **GPT-4.1 Nano**
+
+### Google
+- **Gemini 2.5 Pro** (2M context), **Gemini 2.5 Flash** (1M context)
+- **Gemini 2.0 Flash**
+
+### Anthropic
+- **Claude Opus 4** (claude-opus-4-20250514)
+- **Claude Opus 4.1** (claude-opus-4-1-20250805) - 200k context
+- **Claude 3.7 Sonnet** (claude-3-7-sonnet-20250219)
+- **Claude Sonnet 4** (claude-sonnet-4-20250514)
+
+## Default Test Models
+- Anthropic: `claude-sonnet-4-20250514`
+- OpenAI: `gpt-5-mini`
+- Google: `gemini-2.5-flash`
+
+## Important Notes
+
+### ✅ ALWAYS REMEMBER:
+- These models are REAL and DEPLOYED
+- You have TESTED them and they WORK
+- This is production, not hypothetical
+
+### ❌ NEVER SAY:
+- "These models don't exist yet"
+- "GPT-5 hasn't been released"
+- "This is hypothetical"
+
+### Special Requirements:
+- GPT-5 models need `max_completion_tokens` (not `max_tokens`) when using tools/structured output
+- Use CORRECT provider prefixes: `openai:`, `anthropic:`, `google-gla:` (NOT `gemini:` or `google:`)
+- All models support structured output via tool calling or JSON mode
+- Google models MUST use `google-gla:` prefix (e.g., `google-gla:gemini-2.5-flash`)
 
 ---
 
@@ -481,58 +537,93 @@ new_optimized = await recipe.apply(new_classifier, new_data)
 
 ---
 
-## <a id="todo-management"></a>📦 Todo Management
-> `.claude/modules/task/todo-management.md`
+## <a id="todo-proactive-usage"></a>📦 TodoWrite - Proactive Task Management
+> `.claude/modules/task/todo-proactive-usage.md`
 
-# Task Management with TodoWrite
+# TodoWrite - Proactive Task Management
 
 ## 🚨 CRITICAL: Use TodoWrite Tool PROACTIVELY
 
-**You MUST use the TodoWrite tool to track all tasks:**
-- Create todos for multi-step work
-- Mark as `in_progress` when starting
-- Mark as `completed` immediately when done
-- Only one task `in_progress` at a time
+**You MUST use TodoWrite for ANY non-trivial task. This is NOT optional.**
+
+## When to Use (MANDATORY)
+
+### Create todos IMMEDIATELY when:
+- Task has **3+ steps**
+- User provides **multiple requests**
+- You need to **search/edit multiple files**
+- Implementing a **feature**
+- Fixing **multiple bugs**
+- **Refactoring** code
+- Running **tests and fixes**
+
+### Trigger words requiring todos:
+- "implement", "create", "build", "fix", "refactor", "test", "debug"
+
+## Core Rules
+
+1. **Create todos BEFORE starting** - Plan first, execute second
+2. **Only ONE task in_progress** - Focus on one thing at a time
+3. **Mark completed IMMEDIATELY** - Don't batch updates
+4. **Update in real-time** - Status changes as you work
+5. **Be specific** - "Fix auth bug in login.py line 45" not "Fix bug"
 
 ## Task States
 
-- `pending`: Not yet started
+- `pending`: Not started
 - `in_progress`: Currently working (limit 1)
 - `completed`: Finished successfully
 
-## When to Use Todos
+## Todo Format
 
-Create todos when:
-- Task has 3+ steps
-- Working on complex features
-- User provides multiple tasks
-- Debugging multiple issues
+Always provide BOTH:
+- `content`: What to do (imperative) - "Write tests"
+- `activeForm`: What you're doing (continuous) - "Writing tests"
 
-## Task Breakdown
+## Example Patterns
 
-Good task decomposition:
-- Specific, actionable items
-- Measurable completion criteria
-- Logical ordering
-- Clear dependencies
-
-## Example Workflow
-
+### Feature Implementation
 ```
-1. Create todo list for feature
-2. Mark first task in_progress
-3. Complete implementation
-4. Mark completed, start next
-5. Continue until all done
+User: "Add authentication"
+Todos:
+1. Write authentication tests
+2. Create user model
+3. Implement login endpoint
+4. Run tests and fix issues
 ```
 
-## Best Practices
+### Bug Fixing
+```
+User: "App crashes on startup"
+Todos:
+1. Reproduce the crash
+2. Check error logs
+3. Write failing test
+4. Fix the issue
+5. Verify fix with tests
+```
 
-- Update status in real-time
-- Never batch status updates
-- Include context in descriptions
-- Remove irrelevant tasks
-- Add new tasks as discovered
+### TDD Workflow
+```
+1. Write failing test for feature X
+2. Implement feature X to pass test
+3. Refactor implementation
+4. Run all tests to verify
+```
+
+## Common Mistakes to AVOID
+
+❌ Starting without todos
+❌ Vague todos like "Fix stuff"
+❌ Multiple tasks in_progress
+❌ Batching updates
+❌ Forgetting to mark complete
+
+## The Golden Rule
+
+**If doing more than one thing → CREATE TODOS FIRST**
+
+Better to over-track than under-track.
 
 ---
 
@@ -674,126 +765,6 @@ When implementing:
 - Tool system: `reference/pydantic-ai/pydantic_ai_slim/pydantic_ai/tools.py`
 - Optimization: `old/v4/logillm/optimizers/`
 - Signatures: `old/v4/logillm/core/signatures/`
-
----
-
-## <a id="proactive-todo-usage"></a>📦 Proactive Todo Usage
-> `.claude/modules/behavior/proactive-todo-usage.md`
-
-# Proactive TodoWrite Usage
-
-## 🚨 YOU MUST USE TodoWrite TOOL PROACTIVELY
-
-**This is NOT optional. Use TodoWrite for ANY non-trivial task.**
-
-## When to Use TodoWrite (MANDATORY)
-
-### ALWAYS use TodoWrite when:
-1. **Task has 3+ steps** - Break it down immediately
-2. **User provides multiple requests** - Create todo for each
-3. **Implementing a feature** - Plan before coding
-4. **Fixing multiple bugs** - Track each fix
-5. **Refactoring code** - List all changes needed
-6. **Setting up a project** - Track setup steps
-7. **Debugging issues** - Document investigation steps
-8. **Running tests and fixes** - Track what needs fixing
-
-### Create todos IMMEDIATELY when:
-- User says "implement", "create", "build", "fix", "refactor"
-- You identify multiple subtasks
-- You need to search multiple files
-- You need to make changes in multiple places
-- The task will take more than 2 operations
-
-## TodoWrite Rules
-
-### CRITICAL Requirements:
-1. **Create todos BEFORE starting work** - Plan first, execute second
-2. **Only ONE task in_progress at a time** - Focus on one thing
-3. **Mark completed IMMEDIATELY** - Don't batch updates
-4. **Update in real-time** - Status changes as you work
-5. **Be specific** - "Fix auth bug in login.py line 45" not "Fix bug"
-
-## Example Patterns
-
-### Pattern 1: Feature Implementation
-```
-User: "Add user authentication"
-Action: IMMEDIATELY create todos:
-1. Write authentication tests
-2. Create user model
-3. Implement login endpoint
-4. Implement logout endpoint
-5. Add session management
-6. Run tests and fix issues
-```
-
-### Pattern 2: Bug Fixing
-```
-User: "The app crashes on startup"
-Action: IMMEDIATELY create todos:
-1. Reproduce the crash
-2. Check error logs
-3. Identify root cause
-4. Write failing test
-5. Fix the issue
-6. Verify fix with tests
-```
-
-### Pattern 3: Multiple Requests
-```
-User: "Update the README, fix the tests, and add logging"
-Action: IMMEDIATELY create todos:
-1. Update README with latest changes
-2. Run tests and identify failures
-3. Fix failing tests
-4. Add logging to main functions
-5. Test logging output
-```
-
-## Todo Format
-
-Always provide BOTH forms:
-- `content`: What needs to be done (imperative)
-- `activeForm`: What you're doing (present continuous)
-
-Examples:
-- content: "Write user authentication tests"
-  activeForm: "Writing user authentication tests"
-- content: "Fix database connection error"
-  activeForm: "Fixing database connection error"
-
-## Integration with TDD
-
-When doing TDD, your todos should be:
-1. Write failing test for feature X
-2. Implement feature X to pass test
-3. Refactor implementation
-4. Run all tests to verify
-5. Fix any broken tests
-
-## Before Saying "Done"
-
-Never complete a task without:
-- All todos marked as completed
-- All tests passing
-- Code quality checks done
-- User requirements met
-
-## Common Mistakes to AVOID
-
-❌ Starting work without creating todos
-❌ Creating vague todos like "Fix stuff"
-❌ Having multiple tasks in_progress
-❌ Batching todo updates
-❌ Forgetting to mark tasks complete
-❌ Not using todos for "simple" tasks (use them anyway!)
-
-## The Golden Rule
-
-**If you're about to do more than one thing, CREATE TODOS FIRST.**
-
-When in doubt, use TodoWrite. It's better to over-track than under-track.
 
 ---
 
@@ -1051,95 +1022,6 @@ You have access to:
 
 ---
 
-## <a id="self-improvement"></a>📦 Self-Improvement and Learning
-> `.claude/modules/behavior/self-improvement.md`
-
-# Self-Improvement and Learning
-
-## Continuous Learning
-
-After each task, update `log.md` with:
-- What worked well
-- What could be improved
-- Patterns discovered
-- Errors to avoid
-
-## Learning from Errors
-
-When you encounter an error:
-1. Document it in `log.md`
-2. Understand root cause
-3. Add a test to prevent recurrence
-4. Update your approach
-
-### Error Log Format
-```markdown
-## Error: [Brief description]
-- **When**: During X task
-- **What**: Specific error message
-- **Why**: Root cause analysis
-- **Fix**: How it was resolved
-- **Prevention**: How to avoid in future
-```
-
-## Pattern Recognition
-
-Look for repeated patterns:
-- Common user requests → Create module
-- Repeated errors → Update approach
-- Successful solutions → Document in patterns/
-
-## Feedback Integration
-
-When user corrects you:
-1. Acknowledge immediately
-2. Update approach for session
-3. Document in log.md
-4. Suggest module update if pattern emerges
-
-## Module Evolution
-
-If you notice repeated instructions:
-```bash
-# Suggest creating a new module
-echo "Noticed pattern: [description]" >> log.md
-echo "Suggest module: .claude/modules/[category]/[name].md" >> log.md
-```
-
-## Quality Metrics
-
-Track in log.md:
-- Tasks completed successfully
-- Errors encountered
-- Time to completion
-- User satisfaction signals
-
-## Self-Check Questions
-
-Before completing any task:
-1. Did I follow TDD?
-2. Did I use the right tools?
-3. Did I check my work?
-4. What did I learn?
-5. What would I do differently?
-
-## Proactive Improvements
-
-- If you see inefficiency, fix it
-- If you see repeated code, refactor it
-- If you see missing tests, add them
-- If you see unclear code, document it
-
-## Knowledge Gaps
-
-When you don't know something:
-1. Use `uvx pyenvsearch` to explore packages
-2. Check documentation with web search
-3. Test understanding with small examples
-4. Document findings in notes/
-
----
-
 ## <a id="project-structure"></a>📦 Standard Project Structure
 > `.claude/modules/context/project-structure.md`
 
@@ -1274,59 +1156,5 @@ As an AI assistant working on LogiLLM:
 - **EDUCATE** about proper patterns when reviewing code
 
 This is non-negotiable. Zero warnings. Zero exceptions.
-
----
-
-## <a id="python-modern-concise"></a>📦 Python Modern Concise
-> `.claude/modules/tech/python-modern-concise.md`
-
-# Python Modern Concise
-
-Module content here.
-
----
-
-## <a id="proactive-todo-usage-concise"></a>📦 Proactive Todo Usage Concise
-> `.claude/modules/behavior/proactive-todo-usage-concise.md`
-
-# Proactive Todo Usage Concise
-
-Module content here.
-
----
-
-## <a id="self-improvement-concise"></a>📦 Self Improvement Concise
-> `.claude/modules/behavior/self-improvement-concise.md`
-
-# Self Improvement Concise
-
-Module content here.
-
----
-
-## <a id="test-driven-development-concise"></a>📦 Test Driven Development Concise
-> `.claude/modules/behavior/test-driven-development-concise.md`
-
-# Test Driven Development Concise
-
-Module content here.
-
----
-
-## <a id="production-mindset-concise"></a>📦 Production Mindset Concise
-> `.claude/modules/context/production-mindset-concise.md`
-
-# Production Mindset Concise
-
-Module content here.
-
----
-
-## <a id="claude-md-management-concise"></a>📦 Claude Md Management Concise
-> `.claude/modules/context/claude-md-management-concise.md`
-
-# Claude Md Management Concise
-
-Module content here.
 
 ---

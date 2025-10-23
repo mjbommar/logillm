@@ -35,7 +35,7 @@ This document defines the requirements and design for LogiLLM v5's logging and o
 - **FR-3.3**: Capture execution traces with parent-child relationships
 - **FR-3.4**: Record optimization runs with reproducible configuration
 - **FR-3.5**: Support distributed tracing with correlation IDs
-- **FR-3.6**: Enable real-time streaming observability
+- **FR-3.6**: Enable real-time processing observability
 
 #### Performance Monitoring
 - **FR-4.1**: Track operation latencies and throughput
@@ -75,7 +75,7 @@ This document defines the requirements and design for LogiLLM v5's logging and o
 - **NFR-4.1**: Support horizontal scaling with log aggregation
 - **NFR-4.2**: Handle multi-process and distributed deployments
 - **NFR-4.3**: Efficient log storage with compression
-- **NFR-4.4**: Support streaming and batch processing
+- **NFR-4.4**: Support processing and batch processing
 
 ### 1.3 Constraints
 
@@ -481,27 +481,7 @@ class AuditLogger:
 
 ### 2.7 Integration Patterns
 
-#### 2.7.1 OpenTelemetry Integration
-
-```python
-class OTelExporter(Callback):
-    """Export events to OpenTelemetry"""
-
-    def __init__(self, endpoint: str):
-        self.tracer = trace.get_tracer(__name__)
-        self.meter = metrics.get_meter(__name__)
-
-    async def on_event(self, event: Event):
-        """Convert events to OTel spans/metrics"""
-        if event.type in [EventType.MODULE_START, EventType.MODULE_END]:
-            # Create span
-            pass
-        elif event.type == EventType.PERFORMANCE_METRIC:
-            # Record metric
-            pass
-```
-
-#### 2.7.2 Standard Library Integration
+#### 2.7.1 Standard Library Integration
 
 ```python
 import logging
@@ -549,7 +529,6 @@ class StandardLoggerBridge:
 - [ ] Add compression and archival
 
 ### Phase 5: Integration & Testing
-- [ ] OpenTelemetry integration
 - [ ] Standard library bridge
 - [ ] Comprehensive testing
 - [ ] Performance benchmarking
@@ -597,7 +576,6 @@ This design provides the observability foundation needed for production LLM depl
 
 - DSPy Callback and Logging System (reference/dspy)
 - LogiLLM v1-v4 Logging Evolution (old/v1-v4)
-- OpenTelemetry Python Documentation
 - Python Logging Best Practices
 
 ## 8. Shared Context Management

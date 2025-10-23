@@ -3,7 +3,7 @@ id: self-improvement
 name: Self-Improvement and Learning
 category: behavior
 priority: 40
-active: true
+active: false
 ---
 
 # Self-Improvement and Learning

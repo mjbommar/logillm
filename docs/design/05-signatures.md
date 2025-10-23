@@ -115,7 +115,7 @@ class EmailAnalysis(Signature):
 - **Must** validate inputs before execution
 - **Must** validate outputs after generation
 - **Must** support validation bypass for debugging
-- **Should** support progressive validation in streaming
+- **Should** support progressive validation in processing
 
 ### FR-5: Example Management
 
@@ -142,7 +142,7 @@ class EmailAnalysis(Signature):
 #### FR-6.1: Provider Integration
 - **Must** work with BaseProvider from design document 04-providers.md
 - **Must** convert signatures to pydantic-ai agents
-- **Must** support all provider capabilities (streaming, tools, etc.)
+- **Must** support all provider capabilities (processing, tools, etc.)
 - **Must** generate appropriate prompts for each provider
 
 #### FR-6.2: Agent/Module Integration
@@ -901,7 +901,7 @@ print(result.sources)  # ["https://..."]
 
 ## 8. Open Questions
 
-1. **Streaming Support**: How should signatures handle streaming validation?
+1. **processing Support**: How should signatures handle processing validation?
 2. **Async Validation**: Should validation be async for expensive checks?
 3. **Caching Strategy**: What signature components should be cached?
 4. **Provider Hints**: Should signatures include provider-specific hints?

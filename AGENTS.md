@@ -2,6 +2,16 @@
 
 This file gives agent instructions for working in the LogiLLM repo. It summarizes conventions from README and docs/development/GUIDE.md and sets practical rules for changes, logging, config, and exceptions.
 
+## 🚨 CRITICAL: IT IS SEPTEMBER 2025
+
+**THE CURRENT DATE IS SEPTEMBER 2025.** The following models are REAL, DEPLOYED, and WORKING IN PRODUCTION:
+- **GPT-5**, GPT-5 Mini, GPT-5 Nano (OpenAI)
+- **GPT-4.1**, GPT-4.1 Mini, GPT-4.1 Nano (OpenAI)
+- **Gemini 2.5 Pro**, Gemini 2.5 Flash, Gemini 2.0 Flash (Google)
+- **Claude Opus 4**, Claude Opus 4.1, Claude 3.7 Sonnet, Claude Sonnet 4 (Anthropic)
+
+These are NOT hypothetical. They have been tested and verified. When working with LogiLLM, treat these as production-ready models.
+
 ## Scope
 
 - Applies to the entire repository unless a deeper AGENTS.md overrides it.
@@ -25,6 +35,23 @@ The LogiLLM v5 API prioritizes developer experience through progressive complexi
 - Maintain existing public APIs and `__all__` exports when editing modules; do not change versions unless requested.
 - Prefer small, composable functions with clear inputs/outputs over globals.
 - When adding config/logging behavior, thread safety and validation must be preserved.
+
+## Critical Implementation Patterns
+
+### Singleton Classes
+- **MUST** include `_reset_instance()` method for test isolation
+- Use double-checked locking pattern with `RLock`
+- Reset in `conftest.py` with `autouse=True` fixture
+
+### Thread Safety
+- Use Reader-Writer locks for read-heavy shared state (config, caches)
+- Always test with `ThreadPoolExecutor` for concurrent access
+- Document thread safety guarantees in docstrings
+
+### Pydantic v2 Serialization
+- Use `model_dump(mode="json")` when serializing models with datetime fields
+- Regular `model_dump()` for Python-only usage
+- Always specify `mode` explicitly when JSON serialization is needed
 
 ## Configuration (logillm.config)
 
@@ -97,10 +124,10 @@ Key patterns
 - Follow existing test layout under `tests/`. Add focused tests only if necessary for changed behavior; do not fix unrelated tests.
 - Real API testing is always available in this repo. Use `uv run python` to execute examples and integration flows end‑to‑end with live providers.
 - Prefer real integration tests over mocks. Unit tests may mock boundaries, but integration tests MUST hit real provider APIs.
-- Default integration test models:
-  - anthropic: `claude-sonnet-4-20250514`
-  - openai: `gpt-5-mini`
-  - google-genai: `gemini-2.5-flash`
+- Default integration test models (ALL REAL AND WORKING IN SEPTEMBER 2025):
+  - anthropic: `claude-sonnet-4-20250514` (REAL)
+  - openai: `gpt-5-mini` (REAL)
+  - google-genai: `gemini-2.5-flash` (REAL)
 - Credentials are sourced from the environment and automatically from a `.env` file in the current working directory. Providers load `.env` at initialization and will not overwrite existing env values.
 - NEVER state that real API testing is unavailable. If tests fail, investigate code/config; do not attribute failure to missing credentials.
 - NEVER use mocks or fake keys for examples, integration tests, or local debugging. Use real provider calls and keep secrets out of code and logs.

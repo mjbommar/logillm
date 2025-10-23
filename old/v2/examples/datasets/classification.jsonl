@@ -1,0 +1,12 @@
+{"inputs": {"text": "I was charged twice for last month's invoice"}, "outputs": {"category": "billing"}}
+{"inputs": {"text": "My credit card keeps getting declined for my subscription"}, "outputs": {"category": "billing"}}
+{"inputs": {"text": "I need a refund for an accidental charge"}, "outputs": {"category": "billing"}}
+{"inputs": {"text": "The app crashes every time I click login"}, "outputs": {"category": "technical"}}
+{"inputs": {"text": "Video streaming keeps buffering on Wi‑Fi"}, "outputs": {"category": "technical"}}
+{"inputs": {"text": "I get an error 504 gateway timeout"}, "outputs": {"category": "technical"}}
+{"inputs": {"text": "Do you have enterprise pricing options?"}, "outputs": {"category": "sales"}}
+{"inputs": {"text": "Is there a discount for annual plans?"}, "outputs": {"category": "sales"}}
+{"inputs": {"text": "How can I upgrade to the Pro plan?"}, "outputs": {"category": "sales"}}
+{"inputs": {"text": "I'm locked out of my account again"}, "outputs": {"category": "support"}}
+{"inputs": {"text": "Can someone help me update my profile?"}, "outputs": {"category": "support"}}
+{"inputs": {"text": "How do I change the email on my account?"}, "outputs": {"category": "support"}}

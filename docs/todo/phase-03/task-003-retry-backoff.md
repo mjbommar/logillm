@@ -8,5 +8,4 @@ Acceptance Criteria
 
 References
 - docs/design/03-exception-errors.md §3, §4
-- AGENTS.md: Retry and Streaming
 

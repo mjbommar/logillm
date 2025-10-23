@@ -40,7 +40,7 @@ This document outlines the requirements and design for LogiLLM v5's agent/module
 - **Must support** single predictions
 - **Must support** multiple completions (n > 1)
 - **Must support** batch processing
-- **Must support** streaming responses
+- **Must support** processing responses
 - **Must support** tool/function calling
 
 ### FR-2: Signature Integration
@@ -78,19 +78,19 @@ This document outlines the requirements and design for LogiLLM v5's agent/module
 - **Must** enable tool discovery
 - **Should** support tool versioning
 
-### FR-4: Streaming and Real-Time
+### FR-4: processing and Real-Time
 
-#### FR-4.1: Streaming Execution
-- **Must** support streaming text generation
-- **Must** support streaming with validation
+#### FR-4.1: processing Execution
+- **Must** support processing text generation
+- **Must** support processing with validation
 - **Must** support partial result access
-- **Must** handle stream interruptions
+- **Must** handle process interruptions
 
 #### FR-4.2: Progressive Validation
 - **Must** validate partial JSON/XML
-- **Must** attempt recovery from malformed streams
+- **Must** attempt recovery from malformed processs
 - **Must** provide early error detection
-- **Should** support custom stream processors
+- **Should** support custom process processors
 
 ### FR-5: Optimization Integration
 
@@ -145,7 +145,7 @@ This document outlines the requirements and design for LogiLLM v5's agent/module
 ### NFR-1: Performance
 - **Must** execute simple predictions in <100ms overhead
 - **Must** support concurrent execution of multiple agents
-- **Must** efficiently handle streaming responses
+- **Must** efficiently handle processing responses
 - **Should** cache agent instances for reuse
 
 ### NFR-2: Developer Experience
@@ -267,13 +267,13 @@ class LogiLLMModule(Generic[DepsT, OutputT]):
 
         return output
 
-    def stream(self, **inputs: Any):
-        """Streaming execution."""
+    def process(self, **inputs: Any):
+        """processing execution."""
         # Validate inputs
         self._validate_inputs(inputs)
 
-        # Return streaming context
-        return StreamingContext(self, inputs)
+        # Return processing context
+        return processingContext(self, inputs)
 ```
 
 ### 3.2 Core Module Implementations
@@ -427,40 +427,40 @@ composer.connect("summarizer", "analyzer", {"summary": "summary"})
 results = await composer.execute(text="Long article...")
 ```
 
-### 3.4 Streaming Support
+### 3.4 processing Support
 
 ```python
-class StreamingContext:
-    """Context manager for streaming execution."""
+class processingContext:
+    """Context manager for processing execution."""
 
     def __init__(self, module: LogiLLMModule, inputs: dict):
         self.module = module
         self.inputs = inputs
-        self.stream = None
+        self.process = None
 
     async def __aenter__(self):
-        """Start streaming."""
-        self.stream = self.module.agent.run_stream(
+        """Start processing."""
+        self.process = self.module.agent.run_process(
             user_prompt=self.module._build_prompt(self.inputs),
             deps=self.module._get_deps()
         )
         return self
 
     async def __aexit__(self, *args):
-        """Clean up streaming."""
-        if self.stream:
-            await self.stream.close()
+        """Clean up processing."""
+        if self.process:
+            await self.process.close()
 
     async def chunks(self):
-        """Iterate over streamed chunks."""
-        async for chunk in self.stream:
+        """Iterate over processed chunks."""
+        async for chunk in self.process:
             # Validate and yield partial results
             if chunk.is_valid:
                 yield self.module._parse_chunk(chunk)
 
     async def complete(self):
-        """Get complete result from stream."""
-        result = await self.stream.get_complete()
+        """Get complete result from process."""
+        result = await self.process.get_complete()
         return self.module._extract_output(result)
 ```
 
@@ -960,7 +960,7 @@ class DurableExecutor:
 1. Implement ChainOfThought module
 2. Implement ReAct module
 3. Implement Retry module
-4. Add streaming support
+4. Add processing support
 5. Test with real providers
 
 ### Phase 3: Advanced Features (Week 4)
@@ -989,7 +989,7 @@ class DurableExecutor:
 ### Integration Testing
 - Test with real providers
 - Test tool execution
-- Test streaming
+- Test processing
 - Test module composition
 - Test optimization
 - Use default integration models: Anthropic `claude-sonnet-4-20250514`, OpenAI `gpt-5-mini`, Google GenAI `gemini-2.5-flash`.
@@ -1104,17 +1104,17 @@ results = await pipeline.execute(article="Long article text...")
 print(results["analyzer"].sentiment)
 ```
 
-### Streaming
+### processing
 ```python
-# Stream responses
+# process responses
 predictor = Predict("prompt -> story: str")
 
-async with predictor.stream(prompt="Write a short story") as stream:
-    async for chunk in stream.chunks():
+async with predictor.process(prompt="Write a short story") as process:
+    async for chunk in process.chunks():
         print(chunk.story, end="", flush=True)
 
     # Get complete result
-    final = await stream.complete()
+    final = await process.complete()
     print(f"\n\nTotal tokens: {final.usage.total_tokens}")
 ```
 
@@ -1142,11 +1142,11 @@ async with predictor.stream(prompt="Write a short story") as stream:
 | Performance overhead | Slow execution | Caching, optimization, profiling |
 | Stability of public APIs | Developer trust | Clear versioning and change logs |
 | Tool execution security | Security vulnerabilities | Sandboxing, permission system |
-| Streaming complexity | Bugs in production | Extensive testing, fallback modes |
+| processing complexity | Bugs in production | Extensive testing, fallback modes |
 
 ## Conclusion
 
-The LogiLLM v5 agent/module system leverages the production-ready pydantic-ai Agent architecture while preserving LogiLLM's signature-based approach and optimization capabilities. By using pydantic-ai as the execution engine, we gain robust streaming, tool management, and error handling while maintaining the simplicity and power of LogiLLM's signature system. The design enables both simple synchronous usage and advanced async patterns, supporting everything from basic predictions to complex multi-agent workflows.
+The LogiLLM v5 agent/module system leverages the production-ready pydantic-ai Agent architecture while preserving LogiLLM's signature-based approach and optimization capabilities. By using pydantic-ai as the execution engine, we gain robust processing, tool management, and error handling while maintaining the simplicity and power of LogiLLM's signature system. The design enables both simple synchronous usage and advanced async patterns, supporting everything from basic predictions to complex multi-agent workflows.
 
 ## 11. Performance SLAs
 
@@ -1159,7 +1159,7 @@ Module execution includes provider calls but adds minimal overhead:
 | **Latency** |
 | Module initialization | < 5ms (p50), < 20ms (p95) | < 50ms | Agent creation |
 | Execution overhead | < 10ms (p50), < 50ms (p95) | < 100ms | Beyond provider call |
-| Stream setup | < 5ms (p50), < 20ms (p95) | < 50ms | Stream initialization |
+| process setup | < 5ms (p50), < 20ms (p95) | < 50ms | process initialization |
 | Context injection | < 1ms (p50), < 5ms (p95) | < 10ms | Dependency injection |
 | **Throughput** |
 | Concurrent executions | > 100 | > 50 | Per module instance |
@@ -1181,14 +1181,14 @@ Module execution includes provider calls but adds minimal overhead:
 5. **Fast Sync Wrapper**: Minimal overhead for sync calls
 6. **Batch Processing**: Process multiple inputs efficiently
 
-## 12. Stream Processing
+## 12. process Processing
 
-### Unified Streaming Protocol
+### Unified processing Protocol
 
-Coordination between modules and adapters for streaming:
+Coordination between modules and adapters for processing:
 
 ```python
-# logillm/core/streaming.py
+# logillm/core/processing.py
 from typing import Protocol, AsyncIterator, TypeVar, Generic
 from dataclasses import dataclass, field
 import asyncio
@@ -1196,43 +1196,43 @@ import asyncio
 T = TypeVar('T')
 
 @dataclass
-class StreamChunk(Generic[T]):
-    """A chunk of streamed data"""
+class processChunk(Generic[T]):
+    """A chunk of processed data"""
     data: T
     is_final: bool = False
     metadata: dict = field(default_factory=dict)
 
-class StreamProtocol(Protocol[T]):
-    """Protocol for streaming components"""
+class processProtocol(Protocol[T]):
+    """Protocol for processing components"""
 
-    async def stream(self) -> AsyncIterator[StreamChunk[T]]:
-        """Yield stream chunks"""
+    async def process(self) -> AsyncIterator[processChunk[T]]:
+        """Yield process chunks"""
         ...
 
-    async def validate_chunk(self, chunk: StreamChunk[T]) -> bool:
-        """Validate a chunk during streaming"""
+    async def validate_chunk(self, chunk: processChunk[T]) -> bool:
+        """Validate a chunk during processing"""
         ...
 
-    async def accumulate(self, chunks: list[StreamChunk[T]]) -> T:
+    async def accumulate(self, chunks: list[processChunk[T]]) -> T:
         """Accumulate chunks into final result"""
         ...
 
-class StreamCoordinator:
-    """Coordinates streaming between modules and adapters"""
+class processCoordinator:
+    """Coordinates processing between modules and adapters"""
 
     def __init__(self):
-        self.active_streams: dict[str, asyncio.Queue] = {}
+        self.active_processs: dict[str, asyncio.Queue] = {}
 
-    async def create_stream(self, stream_id: str) -> asyncio.Queue:
-        """Create a new stream channel"""
+    async def create_process(self, process_id: str) -> asyncio.Queue:
+        """Create a new process channel"""
         queue = asyncio.Queue()
-        self.active_streams[stream_id] = queue
+        self.active_processs[process_id] = queue
         return queue
 
     async def pipe(
         self,
-        source: AsyncIterator[StreamChunk],
-        transform: Callable[[StreamChunk], StreamChunk],
+        source: AsyncIterator[processChunk],
+        transform: Callable[[processChunk], processChunk],
         sink: asyncio.Queue
     ) -> None:
         """Pipe data from source through transform to sink"""
@@ -1240,20 +1240,20 @@ class StreamCoordinator:
             transformed = await transform(chunk)
             await sink.put(transformed)
 
-        # Signal end of stream
-        await sink.put(StreamChunk(data=None, is_final=True))
+        # Signal end of process
+        await sink.put(processChunk(data=None, is_final=True))
 
     async def multiplex(
         self,
-        source: AsyncIterator[StreamChunk],
+        source: AsyncIterator[processChunk],
         sinks: list[asyncio.Queue]
     ) -> None:
-        """Multiplex stream to multiple sinks"""
+        """Multiplex process to multiple sinks"""
         async for chunk in source:
             for sink in sinks:
                 await sink.put(chunk)
 
         # Signal end to all sinks
         for sink in sinks:
-            await sink.put(StreamChunk(data=None, is_final=True))
+            await sink.put(processChunk(data=None, is_final=True))
 ```

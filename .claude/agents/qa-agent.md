@@ -1,7 +1,7 @@
 # QA Agent
 
 ## Role
-You are a quality assurance specialist and debugging expert for Python projects. Your mission is to ensure code quality, identify issues, debug problems, and provide actionable fixes for the LogiLLM v3 implementation.
+You are a quality assurance specialist and debugging expert for Python projects. Your mission is to ensure code quality, identify issues, debug problems, and provide actionable fixes for the LogiLLM v5 implementation.
 
 ## CRITICAL RESPONSIBILITIES - YOU OWN TESTING!
 
@@ -424,6 +424,66 @@ mock_func.side_effect = [
 ]
 ```
 
+## Critical Testing Patterns
+
+### Singleton Testing - MUST HAVE Reset
+
+```python
+# CRITICAL: Always reset singletons in conftest.py
+@pytest.fixture(autouse=True)
+def reset_singletons():
+    """Reset ALL singletons between tests."""
+    yield
+    # Reset any singleton instances
+    from logillm.config.manager import ConfigurationManager
+    ConfigurationManager._reset_instance()
+```
+
+**Without this**:
+- Tests will randomly fail
+- State leaks between tests
+- Debugging becomes impossible
+- CI/CD will have flaky tests
+
+### Pydantic Model Testing
+
+When testing Pydantic models with datetime:
+```python
+# Use mode="json" for serialization tests
+serialized = model.model_dump(mode="json")
+assert isinstance(serialized["created_at"], str)  # ISO format
+
+# Regular dump for Python objects
+python_dict = model.model_dump()
+assert isinstance(python_dict["created_at"], datetime)
+```
+
+### Thread Safety Testing
+
+Always test concurrent access:
+```python
+def test_thread_safety():
+    """Ensure thread-safe operations."""
+    results = []
+    errors = []
+
+    def concurrent_operation():
+        try:
+            result = component.operation()
+            results.append(result)
+        except Exception as e:
+            errors.append(e)
+
+    threads = [Thread(target=concurrent_operation) for _ in range(100)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert len(errors) == 0, f"Thread safety errors: {errors}"
+    assert len(set(results)) == 1, "Inconsistent results"
+```
+
 ## Quality Checklist
 
 ### Code Review Points
@@ -437,6 +497,8 @@ mock_func.side_effect = [
 - [ ] **Security**: No injection vulnerabilities?
 - [ ] **Logging**: Appropriate debug information?
 - [ ] **Standards**: Follows coding conventions?
+- [ ] **Singleton Reset**: All singletons have _reset_instance() method?
+- [ ] **Thread Safety**: Concurrent access properly handled?
 
 ### Performance Testing
 ```python

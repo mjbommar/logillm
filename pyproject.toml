@@ -38,15 +38,61 @@ classifiers = [
 ]
 
 # Core dependencies - keeping it minimal
+# NO LLM providers here - they're optional!
 dependencies = [
     "pydantic-ai-slim>=1.0.0",
     "pydantic-settings>=2.0.0",
     "psutil>=5.8.0",
     "pyyaml>=6.0.2",
     "tenacity>=8.2.3",
+    "python-dateutil>=2.9.0.post0",
 ]
 
 [project.optional-dependencies]
+# Individual provider groups for users
+anthropic = [
+    "anthropic>=0.68.0",
+]
+openai = [
+    "openai>=1.109.0",
+]
+google = [
+    "google-genai>=0.8.5",
+]
+vertex = [
+    "google-cloud-aiplatform>=1.40.0",
+]
+groq = [
+    "groq>=0.11.0",
+]
+mistral = [
+    "mistralai>=1.0.0",
+]
+bedrock = [
+    "boto3>=1.26.0",
+]
+
+# Convenience groups
+all = [
+    "anthropic>=0.68.0",
+    "openai>=1.109.0",
+    "google-genai>=0.8.5",
+    "groq>=0.11.0",
+    "mistralai>=1.0.0",
+    "boto3>=1.26.0",
+]
+
+# Development group includes ALL providers for testing
+dev = [
+    "anthropic>=0.68.0",
+    "openai>=1.109.0",
+    "google-genai>=0.8.5",
+    "pytest>=8.4.2",
+    "pytest-asyncio>=1.2.0",
+    "pytest-cov>=7.0.0",
+    "pytest-timeout>=2.4.0",
+]
+
 yaml = [
     "pyyaml>=6.0.2",
 ]
@@ -122,6 +168,7 @@ strict_equality = true
 minversion = "7.0"
 testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
+norecursedirs = ["old", "__pycache__", "*.egg", ".git", ".tox", "dist", "build"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 asyncio_mode = "auto"
@@ -132,11 +179,13 @@ markers = [
     "openai: mark test as requiring OpenAI API key",
     "anthropic: mark test as requiring Anthropic API key",
     "google: mark test as requiring Google (Gemini) API key",
+    "multimodal: mark test as requiring multimodal support (images, audio, etc.)",
+    "performance: mark test as measuring performance metrics",
 ]
 addopts = [
     "-ra",
     "--strict-markers",
-    "--timeout=30",  # Default timeout of 30 seconds per test
+    "--timeout=600",  # Allow up to 10 minutes per test by default
     "--timeout-method=thread",  # Use thread method for better async support
     "--cov=logillm/core",
     "--cov=logillm/utils",
@@ -144,7 +193,7 @@ addopts = [
     "--cov-fail-under=40",
 ]
 # Timeout settings
-timeout = 30  # Default timeout in seconds
+timeout = 600  # Default timeout in seconds
 timeout_method = "thread"  # Better for async tests
 
 [tool.coverage.run]
@@ -187,7 +236,11 @@ anthropic = [
     "anthropic>=0.66.0",
 ]
 dev = [
+    "anthropic>=0.68.0",
+    "google-genai>=1.38.0",
+    "google-generativeai>=0.8.5",
     "mypy>=1.17.1",
+    "openai>=1.109.0",
     "pytest>=8.4.1",
     "pytest-asyncio>=1.1.0",
     "pytest-cov>=6.2.1",

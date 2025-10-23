@@ -1,0 +1,24 @@
+{"inputs": {"text": "Add seven and twelve, then multiply by three, then subtract five."}, "outputs": {"result": 52}}
+{"inputs": {"text": "Multiply the sum of eight and five by three, then add two."}, "outputs": {"result": 41}}
+{"inputs": {"text": "Add six to the product of four and nine, then subtract seven."}, "outputs": {"result": 35}}
+{"inputs": {"text": "Subtract the product of three and six from the sum of twenty and four."}, "outputs": {"result": 6}}
+{"inputs": {"text": "Double seven and add the difference of fifteen and six."}, "outputs": {"result": 23}}
+{"inputs": {"text": "Triple five then subtract the sum of three and two."}, "outputs": {"result": 10}}
+{"inputs": {"text": "Add the product of three and eight to the difference of twenty and nine."}, "outputs": {"result": 35}}
+{"inputs": {"text": "Subtract four from the product of six and six, then add ten."}, "outputs": {"result": 42}}
+{"inputs": {"text": "Multiply the difference of fourteen and five by two, then add three."}, "outputs": {"result": 21}}
+{"inputs": {"text": "Add the sum of nine and nine to the product of two and seven."}, "outputs": {"result": 32}}
+{"inputs": {"text": "Subtract the sum of eight and four from triple nine."}, "outputs": {"result": 15}}
+{"inputs": {"text": "Add twice eleven to the difference of thirty and sixteen."}, "outputs": {"result": 36}}
+{"inputs": {"text": "Multiply the sum of four and four by the difference of ten and three."}, "outputs": {"result": 56}}
+{"inputs": {"text": "Add five to the product of seven and seven, then subtract twenty."}, "outputs": {"result": 34}}
+{"inputs": {"text": "Subtract the difference of eighteen and eleven from the sum of six and nine."}, "outputs": {"result": 8}}
+{"inputs": {"text": "Double the sum of three and twelve, then add the product of two and eight."}, "outputs": {"result": 46}}
+{"inputs": {"text": "Add the product of five and five to the product of four and six."}, "outputs": {"result": 49}}
+{"inputs": {"text": "Triple the difference of twenty-one and thirteen then add four."}, "outputs": {"result": 28}}
+{"inputs": {"text": "Add the sum of eight and fifteen to triple seven."}, "outputs": {"result": 44}}
+{"inputs": {"text": "Subtract double nine from the sum of twenty-two and five."}, "outputs": {"result": 9}}
+{"inputs": {"text": "Add the difference of nineteen and eight to the sum of four and six."}, "outputs": {"result": 21}}
+{"inputs": {"text": "Subtract the sum of three and three from the product of eight and four."}, "outputs": {"result": 26}}
+{"inputs": {"text": "Add the product of three and seven to double eleven."}, "outputs": {"result": 43}}
+{"inputs": {"text": "Triple the sum of two and nine then subtract the product of three and four."}, "outputs": {"result": 21}}

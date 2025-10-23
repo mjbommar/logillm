@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document defines the requirements and design for LogiLLM v5's core execution patterns. Building on pydantic-ai's graph-based execution infrastructure, we create a comprehensive system that supports synchronous and asynchronous execution, parallel processing, streaming with validation, and advanced reasoning patterns (Chain of Thought, Program of Thought). The design preserves LogiLLM v4's excellent sync-first API philosophy while leveraging pydantic-ai's production-ready foundation.
+This document defines the requirements and design for LogiLLM v5's core execution patterns. Building on pydantic-ai's graph-based execution infrastructure, we create a comprehensive system that supports synchronous and asynchronous execution, parallel processing, and advanced reasoning patterns (Chain of Thought, Program of Thought). The design preserves LogiLLM v4's excellent sync-first API philosophy while leveraging pydantic-ai's production-ready foundation.
 
 ## Requirements
 
@@ -11,9 +11,8 @@ This document defines the requirements and design for LogiLLM v5's core executio
 #### FR-1: Core Execution API
 - **FR-1.1**: Provide sync-first API with explicit async (`__call__()` sync, `acall()` async)
 - **FR-1.2**: Support single predictions and batch processing
-- **FR-1.3**: Enable streaming with progressive validation
-- **FR-1.4**: Integrate with all signature types (string, class-based, instances)
-- **FR-1.5**: Support all adapter formats (Native, JSON, XML, Markdown, Chat)
+- **FR-1.3**: Integrate with all signature types (string, class-based, instances)
+- **FR-1.4**: Support all adapter formats (Native, JSON, XML, Markdown, Chat)
 
 #### FR-2: Parallel and Batch Processing
 - **FR-2.1**: Execute multiple predictions concurrently with bounded concurrency
@@ -22,12 +21,6 @@ This document defines the requirements and design for LogiLLM v5's core executio
 - **FR-2.4**: Provide parallel execution for arbitrary module-input pairs
 - **FR-2.5**: Handle partial failures gracefully with error collection
 
-#### FR-3: Streaming Architecture
-- **FR-3.1**: Support raw token streaming from providers
-- **FR-3.2**: Enable progressive parsing with partial validation
-- **FR-3.3**: Implement buffer management and overflow protection
-- **FR-3.4**: Track streaming performance metrics
-- **FR-3.5**: Recover from incomplete streams gracefully
 
 #### FR-4: Advanced Reasoning Patterns
 - **FR-4.1**: Implement Chain of Thought with automatic reasoning fields
@@ -36,34 +29,33 @@ This document defines the requirements and design for LogiLLM v5's core executio
 - **FR-4.4**: Support guided reasoning with plan execution
 - **FR-4.5**: Preserve reasoning traces in metadata
 
-#### FR-5: Retry and Error Handling
-- **FR-5.1**: Implement multi-level retry (provider, output, validation)
-- **FR-5.2**: Support provider-specific retry configurations
-- **FR-5.3**: Handle rate limits with exponential backoff
-- **FR-5.4**: Enable configurable retry strategies and conditions
-- **FR-5.5**: Track retry history and statistics
+#### FR-4: Retry and Error Handling
+- **FR-4.1**: Implement multi-level retry (provider, output, validation)
+- **FR-4.2**: Support provider-specific retry configurations
+- **FR-4.3**: Handle rate limits with exponential backoff
+- **FR-4.4**: Enable configurable retry strategies and conditions
+- **FR-4.5**: Track retry history and statistics
 
-#### FR-6: Aggregation Strategies
-- **FR-6.1**: Implement majority voting with normalization
-- **FR-6.2**: Support weighted aggregation based on confidence
-- **FR-6.3**: Enable custom aggregation functions
-- **FR-6.4**: Handle tie-breaking deterministically
-- **FR-6.5**: Support field-specific aggregation
+#### FR-5: Aggregation Strategies
+- **FR-5.1**: Implement majority voting with normalization
+- **FR-5.2**: Support weighted aggregation based on confidence
+- **FR-5.3**: Enable custom aggregation functions
+- **FR-5.4**: Handle tie-breaking deterministically
+- **FR-5.5**: Support field-specific aggregation
 
-#### FR-7: Serialization and Persistence
-- **FR-7.1**: Serialize complete execution configurations
-- **FR-7.2**: Support version-safe deserialization
-- **FR-7.3**: Enable secret-free persistence (no API keys)
-- **FR-7.4**: Support tool and provider references
-- **FR-7.5**: Enable hot-reload of configurations
+#### FR-6: Serialization and Persistence
+- **FR-6.1**: Serialize complete execution configurations
+- **FR-6.2**: Support version-safe deserialization
+- **FR-6.3**: Enable secret-free persistence (no API keys)
+- **FR-6.4**: Support tool and provider references
+- **FR-6.5**: Enable hot-reload of configurations
 
 ### Non-Functional Requirements
 
 #### NFR-1: Performance
 - **NFR-1.1**: Minimal overhead for sync wrapper (<1ms)
 - **NFR-1.2**: Efficient concurrent execution with semaphore control
-- **NFR-1.3**: Streaming latency <100ms for first token
-- **NFR-1.4**: Support 100+ concurrent predictions
+- **NFR-1.3**: Support 100+ concurrent predictions
 
 #### NFR-2: Developer Experience
 - **NFR-2.1**: Simple cases are simple (sync by default)
@@ -78,7 +70,7 @@ This document defines the requirements and design for LogiLLM v5's core executio
 - **NFR-3.4**: Deterministic behavior where possible
 
 #### NFR-4: Observability
-- **NFR-4.1**: Full execution tracing with OpenTelemetry
+- **NFR-4.1**: Full execution tracing with event system
 - **NFR-4.2**: Detailed performance metrics
 - **NFR-4.3**: Usage tracking and cost attribution
 - **NFR-4.4**: Debug mode with request/response capture
@@ -116,11 +108,6 @@ graph TB
         AGG[Aggregation]
     end
 
-    subgraph "Streaming"
-        SH[StreamingHandler]
-        PV[Progressive Validator]
-        BM[Buffer Manager]
-    end
 
     subgraph "Infrastructure"
         RT[Retry Handler]
@@ -141,10 +128,6 @@ graph TB
     P --> PAR
     PAR --> MAJ
     MAJ --> AGG
-
-    AG --> SH
-    SH --> PV
-    PV --> BM
 
     AG --> RT
     P --> SR
@@ -217,17 +200,6 @@ class Predict(Generic[DepsT, OutputT]):
             self, items, return_failures=return_failures
         )
 
-    async def stream(
-        self,
-        **inputs: Any,
-    ) -> AsyncIterator[StreamedPrediction]:
-        """Streaming execution with progressive validation."""
-        handler = StreamingHandler(self.signature, self.adapter)
-        async for chunk in self.agent.run_stream(
-            user_prompt=self._format_inputs(inputs),
-            deps=self._get_deps(),
-        ):
-            yield await handler.process_chunk(chunk)
 ```
 
 #### 2. Parallel Execution
@@ -305,100 +277,7 @@ class ParallelExecutor:
         return results
 ```
 
-#### 3. Streaming Handler
-
-```python
-from typing import AsyncIterator, Any
-import json
-
-class StreamingHandler:
-    """Manages streaming with progressive validation."""
-
-    def __init__(
-        self,
-        signature: Signature,
-        adapter: BaseAdapter,
-        buffer_size: int = 10000,
-        validation_interval: int = 5,
-    ):
-        self.signature = signature
-        self.adapter = adapter
-        self.buffer_size = buffer_size
-        self.validation_interval = validation_interval
-        self.buffer = []
-        self.chunk_count = 0
-        self.metrics = StreamingMetrics()
-
-    async def stream_prediction(
-        self,
-        stream: AsyncIterator[Any],
-    ) -> AsyncIterator[StreamedPrediction]:
-        """Process streaming response with validation."""
-
-        async for chunk in stream:
-            self.chunk_count += 1
-            self.buffer.append(chunk)
-
-            # Validate periodically
-            if self.chunk_count % self.validation_interval == 0:
-                try:
-                    partial = await self._validate_partial()
-                    yield StreamedPrediction(
-                        partial=partial,
-                        complete=False,
-                        chunk_count=self.chunk_count,
-                    )
-                except ValidationError:
-                    # Continue buffering if validation fails
-                    pass
-
-            # Check buffer overflow
-            if len(self.buffer) > self.buffer_size:
-                self._cleanup_buffer()
-
-        # Final validation
-        final = await self._validate_complete()
-        yield StreamedPrediction(
-            partial=final,
-            complete=True,
-            chunk_count=self.chunk_count,
-            metrics=self.metrics.finalize(),
-        )
-
-    async def _validate_partial(self) -> Any:
-        """Validate partial buffer content."""
-        content = ''.join(self.buffer)
-
-        # Try progressive parsing
-        if hasattr(self.adapter, 'parse_partial'):
-            return await self.adapter.parse_partial(content)
-
-        # Fallback to JSON recovery
-        if self.adapter.format == AdapterFormat.JSON:
-            return self._recover_partial_json(content)
-
-        return content
-
-    def _recover_partial_json(self, content: str) -> dict:
-        """Attempt to parse incomplete JSON."""
-        # Try adding closing brackets
-        attempts = [
-            content,
-            content + '}',
-            content + ']}',
-            content + '"}',
-        ]
-
-        for attempt in attempts:
-            try:
-                return json.loads(attempt)
-            except json.JSONDecodeError:
-                continue
-
-        raise ValidationError("Cannot parse partial JSON")
-```
-
-#### 4. Chain of Thought
+#### 3. Chain of Thought
 
 ```python
 class ChainOfThought(Predict):
@@ -446,7 +325,7 @@ class ChainOfThought(Predict):
         return sig_obj
 ```
 
-#### 5. Program of Thought
+#### 4. Program of Thought
 
 ```python
 class ProgramOfThought(Predict):
@@ -500,7 +379,7 @@ class ProgramOfThought(Predict):
         return plan_sig
 ```
 
-#### 6. Aggregation Strategies
+#### 5. Aggregation Strategies
 
 ```python
 from collections import Counter
@@ -585,7 +464,7 @@ class MajorityAggregator:
         return text
 ```
 
-#### 7. Retry Configuration
+#### 6. Retry Configuration
 
 ```python
 from dataclasses import dataclass
@@ -634,7 +513,7 @@ PROVIDER_RETRY_CONFIGS = {
 }
 ```
 
-#### 8. Serialization
+#### 7. Serialization
 
 ```python
 from typing import Any, Optional, Literal
@@ -716,7 +595,7 @@ class ExecutionTrace(BaseModel):
         return cls.model_validate_json(path.read_text())
 
     def to_jsonl(self) -> str:
-        """Export as JSONL for streaming/append."""
+        """Export as JSONL for processing/append."""
         return json.dumps(self.model_dump(mode="json"))
 
     def add_step(
@@ -900,25 +779,19 @@ result = await predict.acall(
 3. Create batch processing support
 4. Add aggregation strategies
 
-### Phase 3: Streaming (Week 2)
-1. Implement `StreamingHandler`
-2. Add progressive validation
-3. Create buffer management
-4. Add metrics tracking
-
-### Phase 4: Advanced Patterns (Week 2)
+### Phase 3: Advanced Patterns (Week 2)
 1. Implement `ChainOfThought`
 2. Create `ProgramOfThought`
 3. Add `Program` wrapper
 4. Implement composition patterns
 
-### Phase 5: Infrastructure (Week 3)
+### Phase 4: Infrastructure (Week 3)
 1. Add retry configuration system
 2. Implement serialization
 3. Add callback integration
 4. Create performance monitoring
 
-### Phase 6: Testing & Documentation (Week 3)
+### Phase 5: Testing & Documentation (Week 3)
 1. Unit tests for all components
 2. Integration tests with providers
 3. Performance benchmarks
@@ -933,7 +806,7 @@ result = await predict.acall(
 
 ### Integration Tests
 - End-to-end execution with real providers
-- Streaming validation with different formats
+- Validation with different output formats
 - Parallel execution performance
 - Error recovery scenarios
 - Use default integration models: Anthropic `claude-sonnet-4-20250514`, OpenAI `gpt-5-mini`, Google GenAI `gemini-2.5-flash`.
@@ -941,7 +814,6 @@ result = await predict.acall(
 ### Performance Tests
 - Benchmark sync wrapper overhead
 - Test concurrent execution limits
-- Measure streaming latency
 - Profile memory usage
 
 ## Migration Guide
@@ -968,6 +840,6 @@ This design provides a comprehensive execution system that:
 2. **Maintains developer ergonomics** with sync-first API and progressive disclosure
 3. **Enables advanced patterns** like Chain of Thought and parallel execution
 4. **Integrates seamlessly** with all other LogiLLM components
-5. **Provides production features** like streaming, retry, and serialization
+5. **Provides production features** like retry and serialization
 
 The execution patterns form the core engine that powers all of LogiLLM's functionality, from simple predictions to complex optimization workflows.

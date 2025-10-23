@@ -3,7 +3,7 @@ id: test-driven-development-concise
 name: Test Driven Development Concise
 category: behavior
 priority: 5
-active: true
+active: false
 ---
 
 # Test Driven Development Concise

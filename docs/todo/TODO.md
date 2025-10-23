@@ -1,6 +1,6 @@
 # LogiLLM v5 — Project TODO Plan
 
-Last Updated: 2025-09-24
+Last Updated: 2025-09-28
 
 Status legend: [ ] not started, [x] complete, [-] in progress
 
@@ -30,3 +30,10 @@ Default Integration Test Models
 - anthropic: `claude-sonnet-4-20250514`
 - openai: `gpt-5-mini`
 - google-genai: `gemini-2.5-flash`
+
+## Test Status (2025-09-28 - RESET)
+- Agent tests: pending re-run
+- Unit tests: pending re-run
+- Error resilience suite: pending re-run
+- Observability & state management: pending validation
+- Core functionality: revert verification in progress

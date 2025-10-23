@@ -1,12 +1,22 @@
-# Task 001: BaseProvider and ProviderFactory
+# Task 001: Signature-to-Agent Adapter
 
 Goal
-- Define `BaseProvider` protocol, `_init_provider_model`, `_get_model`, and `ProviderFactory` creation.
+- Create adapter layer that converts LogiLLM signatures into pydantic-ai Agent instances.
+- Enable LogiLLM's predict() API to work seamlessly with pydantic-ai's execution engine.
 
 Acceptance Criteria
-- OpenAI/Anthropic/Google providers instantiate with config; selection by recommender utilities.
+- Signature string parsing ("text -> summary") creates appropriate pydantic-ai Agent
+- Input/Output field definitions map to pydantic-ai schema
+- Model selection works with pydantic-ai's native model strings ("openai:gpt-4", "anthropic:claude-3.5-sonnet")
+- Basic sync and async execution through adapter
+
+Implementation Notes
+- No custom provider classes needed - use pydantic-ai's Model interface directly
+- Focus on signature parsing and schema generation
+- Maintain LogiLLM's simple API while leveraging pydantic-ai's execution engine
 
 References
-- docs/design/04-providers.md §3.1, §3.2
-- AGENTS.md: Provider Factory & Registry
+- Phase 01 signature implementation (logillm/core/signatures/)
+- pydantic-ai Agent and Model classes in reference/
+- LogiLLM Design North Star for API simplicity
 

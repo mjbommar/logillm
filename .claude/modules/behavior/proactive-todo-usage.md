@@ -3,7 +3,7 @@ id: proactive-todo-usage
 name: Proactive Todo Usage
 category: behavior
 priority: 85
-active: true
+active: false
 ---
 
 # Proactive TodoWrite Usage
